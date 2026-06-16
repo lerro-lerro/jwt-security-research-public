@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}Vulnerable JWT App{% endblock %}</title>
+  <style>
+    body { font-family: sans-serif; margin: 0; background: #fafafa; }
+    nav { background: #333; padding: 0.6rem 1rem; }
+    nav a { color: #fff; margin-right: 1rem; text-decoration: none; }
+    nav a:hover { text-decoration: underline; }
+    main { padding: 2rem; max-width: 900px; margin: auto; }
+    pre { background: #f4f4f4; padding: 1rem; border-radius: 4px; overflow-x: auto; }
+    .card { background: #fff; border: 1px solid #ddd; border-radius: 6px;
+            padding: 1rem 1.2rem; margin-bottom: 1rem; }
+    .card h3 { margin-top: 0; }
+    .card .cve { color: #c00; font-weight: bold; }
+    a.api-link { font-family: monospace; }
+  </style>
+</head>
+<body>
+<nav>
+  <a href="/">Home</a>
+  {% for slug in ['secure','alg-none','null-sig','blank-pw','psychic-sig','jku-spoof','jwk-inject'] %}
+  <a href="/vuln/{{ slug }}">{{ slug }}</a>
+  {% endfor %}
+</nav>
+<main>
+  {% block content %}{% endblock %}
+</main>
+<script>
+  function getJWT() {
+    const match = document.cookie.match(/(?:^|;\s*)session_token=([^;]+)/);
+    return match ? match[1] : null;
+  }
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ info.title }} – Vulnerable JWT App{% endblock %}
+{% block content %}
+<h1>{{ info.title }}</h1>
+<p><span class="cve">{{ info.cve }}</span></p>
+<p>{{ info.description }}</p>
+<p>API endpoint: <a class="api-link" href="/api/v1/{{ slug }}">/api/v1/{{ slug }}</a></p>
+
+<h2>API Response</h2>
+<pre id="result">Loading…</pre>
+
+<p><a href="/">← Back to all endpoints</a></p>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const jwt = getJWT();
+  fetch('/api/v1/{{ slug }}', {
+    headers: jwt ? { Authorization: 'Bearer ' + jwt } : {}
+  })
+    .then(r => r.json())
+    .then(data => {
+      document.getElementById('result').textContent = JSON.stringify(data, null, 2);
+    })
+    .catch(err => {
+      document.getElementById('result').textContent = String(err);
+    });
+</script>
+{% endblock %}

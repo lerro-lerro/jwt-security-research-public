@@ -1,0 +1,11 @@
+{
+    "keys": [
+        {
+            "kty": "RSA",
+            "kid": "jwt_tool",
+            "use": "sig",
+            "e": "AQAB",
+            "n": "rn4E2n1LxiATklR2Uh5aWHRSMgz3m6pGyegxQ9nZfTSoftxbbAXaSRnclzqUMH1fF26UFqPCmPAEzO6ObFZb5IIDK4NSBtKpB9Pcb7ipAteyzxBz0I19bp81Z2-W4dz2F8oP5q5CJo8PePapPWkLd0WPjpob-oNhQPsbH93JTGy73mNpK_2NUaEe5dDdarGB55HzoskJh82FYEcKzcrn4fEeW7uQST7i-qJSe4RwFNv7YZPiVOzBb_ei6iB289J_vUgwy1kRgpU4DgFH_ulZA7ddapZu17LbUaDLANBnVS6_kkFu7ujB4UHVLhpMhV3KyN7-fDxOZR2fdKfz-3vSGw"
+        }
+    ]
+}

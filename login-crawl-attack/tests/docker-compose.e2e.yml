@@ -1,0 +1,61 @@
+# Standalone crawler service for e2e testing against the vulnerable application.
+# Does NOT extend the base docker-compose.yml (avoids sso-monitor-network dependency).
+#
+# Usage:
+#   docker compose -f tests/docker-compose.e2e.yml --project-name crawler-e2e up --build
+
+services:
+  jwt-crawler-test:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: jwt-crawler
+    container_name: jwt-crawler-test
+    entrypoint: /app/container_start.sh
+
+    shm_size: '2gb'
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+
+    volumes:
+      - ./data_e2e:/app/data
+      - ./jwt_tool_config_test:/root/.jwt_tool
+      - ./logs_e2e:/app/logs
+      - ./saved_state_e2e:/app/saved_state
+
+    networks:
+      - e2e-test-net
+
+    stdin_open: true
+    tty: true
+
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+    ports:
+      - "6910:5900"   # VNC
+      - "8010:8000"   # JWKS server
+
+    environment:
+      PYTHONUNBUFFERED: 1
+      JWKS_HOST: "0.0.0.0"
+      JWKS_PORT: 8000
+      DISPLAY: ":99"
+      WORKER_ID: 0
+
+    command:
+      - --host
+      - "vuln-nginx:5000"
+      - --login-mode
+      - "noauth"
+      - --no-resume
+      - --no-headless
+      - --crawl-steps
+      - "15"
+
+networks:
+  e2e-test-net:
+    external: true
+    name: e2e-test-net

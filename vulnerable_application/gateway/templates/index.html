@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Home – Vulnerable JWT App{% endblock %}
+{% block content %}
+<h1>Vulnerable JWT Test Application</h1>
+<p>
+  Each card below represents a <strong>separate endpoint</strong> with a
+  <strong>different JWT verification vulnerability</strong>.
+  The crawler tool will pick up the JWT cookie, mutate it with
+  <code>jwt_tool</code>, and replay the mutated tokens against each endpoint.
+</p>
+
+{% for slug, info in vulns.items() %}
+<div class="card">
+  <h3>
+    <a href="/vuln/{{ slug }}">{{ info.title }}</a>
+    <span class="cve">[{{ info.cve }}]</span>
+  </h3>
+  <p>{{ info.description }}</p>
+  <p>
+    HTML: <a href="/vuln/{{ slug }}">/vuln/{{ slug }}</a> &nbsp;|&nbsp;
+    API:  <a class="api-link" href="/api/v1/{{ slug }}">/api/v1/{{ slug }}</a>
+  </p>
+</div>
+{% endfor %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Trigger API calls to ALL endpoints so the crawler sees JWT-bearing requests
+  const jwt = getJWT();
+  if (jwt) {
+    const endpoints = [
+      {% for slug in vulns %}'{{ slug }}',{% endfor %}
+    ];
+    endpoints.forEach(slug => {
+      fetch('/api/v1/' + slug, { headers: { Authorization: 'Bearer ' + jwt } })
+        .then(r => r.json())
+        .then(data => console.log('/api/v1/' + slug + ':', data));
+    });
+  }
+</script>
+{% endblock %}

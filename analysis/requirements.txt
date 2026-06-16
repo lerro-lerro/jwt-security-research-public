@@ -1,0 +1,5 @@
+duckdb>=1.2.0
+jupyterlab>=4.0
+pandas>=2.1
+matplotlib>=3.8
+seaborn>=0.13

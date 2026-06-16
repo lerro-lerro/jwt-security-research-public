@@ -1,0 +1,38 @@
+# Python cache and bytecode
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Project-specific ignores
+data/
+data_*/
+*.zip
+logs/
+logs_*/
+saved_state/
+jwt_tool_config/
+analysis/
+.env
+.env.local
+.git/
+.claude/
+
+# System files
+.DS_Store

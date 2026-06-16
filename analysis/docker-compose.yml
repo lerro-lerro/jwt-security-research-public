@@ -1,0 +1,13 @@
+services:
+  jwt-analysis:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8889:8888"
+    volumes:
+      - ../login-crawl-attack/data:/data:ro
+      - ./notebooks:/app/notebooks
+      - ./lib:/app/lib
+    environment:
+      DATA_DIR: /data

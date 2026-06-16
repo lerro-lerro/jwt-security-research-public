@@ -1,0 +1,8 @@
+{
+  "name": "svc-alg-none",
+  "private": true,
+  "dependencies": {
+    "express": "^4.18.0",
+    "jws": "2.0.0"
+  }
+}

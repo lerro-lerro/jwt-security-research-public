@@ -1,0 +1,72 @@
+# Output data and results
+data/
+logs/
+
+# Archived runs
+*.zip
+
+# JWT tool runtime config
+jwt_tool_config/
+
+# Saved browser state
+saved_state/
+
+# Local storage login data
+local_storage_login_data/
+
+# Python cache and artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Logs
+*.log
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*.tmp
+
+# OS files
+.DS_Store
+
+# Environment
+.env
+.env.local
+
+# Public/private keys, certificates, and key stores
+*.pem
+*.key
+*.pub
+*.p8
+*.p12
+*.pfx
+*.pkcs8
+*.der
+*.cer
+*.crt
+*.csr
+*.jwk
+*.jwks
+*.asc
+*.gpg
+*.pgp
+id_rsa
+id_rsa.pub
+id_dsa
+id_dsa.pub
+id_ecdsa
+id_ecdsa.pub
+id_ed25519
+id_ed25519.pub
+id_xmss
+id_xmss.pub
+authorized_keys

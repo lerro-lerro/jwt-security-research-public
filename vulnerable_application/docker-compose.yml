@@ -1,0 +1,105 @@
+services:
+  # ── Reverse proxy (external port 5000) ──────────────────────────────────
+  nginx:
+    image: nginx:alpine
+    container_name: vuln-nginx
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - gateway
+      - svc-secure
+      - svc-alg-none
+      - svc-null-sig
+      - svc-blank-pw
+      - svc-psychic-sig
+      - svc-jku-spoof
+      - svc-jwk-inject
+    networks:
+      - jwt-net
+    restart: unless-stopped
+
+  # ── Gateway: HTML, JWT cookie issuance, JWKS ───────────────────────────
+  gateway:
+    build: ./gateway
+    container_name: vuln-gateway
+    volumes:
+      - ./keys:/keys:ro
+    networks:
+      - jwt-net
+    restart: unless-stopped
+
+  # ── Secure (control) — PyJWT latest, correct RS256 ─────────────────────
+  svc-secure:
+    build: ./services/secure
+    container_name: vuln-svc-secure
+    volumes:
+      - ./keys:/keys:ro
+    networks:
+      - jwt-net
+    restart: unless-stopped
+
+  # ── CVE-2015-9235: alg=none — jws@2.0.0 ───────────────────────────────
+  svc-alg-none:
+    build: ./services/alg_none
+    container_name: vuln-svc-alg-none
+    volumes:
+      - ./keys:/keys:ro
+    networks:
+      - jwt-net
+    restart: unless-stopped
+
+  # ── CVE-2020-28637: null signature — PyJWT latest, app-level vuln ──────
+  svc-null-sig:
+    build: ./services/null_sig
+    container_name: vuln-svc-null-sig
+    volumes:
+      - ./keys:/keys:ro
+    networks:
+      - jwt-net
+    restart: unless-stopped
+
+  # ── CWE-321: blank HMAC password — PyJWT latest, key="" ────────────────
+  svc-blank-pw:
+    build: ./services/blank_pw
+    container_name: vuln-svc-blank-pw
+    volumes:
+      - ./keys:/keys:ro
+    networks:
+      - jwt-net
+    restart: unless-stopped
+
+  # ── CVE-2022-21449: psychic signature — Java JDK 17.0.2 ───────────────
+  svc-psychic-sig:
+    build: ./services/psychic_sig
+    container_name: vuln-svc-psychic-sig
+    volumes:
+      - ./keys:/keys:ro
+    networks:
+      - jwt-net
+    restart: unless-stopped
+
+  # ── CVE-2018-0114: jku spoof — PyJWT latest, untrusted jku fetch ──────
+  svc-jku-spoof:
+    build: ./services/jku_spoof
+    container_name: vuln-svc-jku-spoof
+    volumes:
+      - ./keys:/keys:ro
+    networks:
+      - jwt-net
+    restart: unless-stopped
+
+  # ── CVE-2018-0114: inline jwk injection — node-jose@0.10.0 ────────────
+  svc-jwk-inject:
+    build: ./services/jwk_inject
+    container_name: vuln-svc-jwk-inject
+    volumes:
+      - ./keys:/keys:ro
+    networks:
+      - jwt-net
+    restart: unless-stopped
+
+networks:
+  jwt-net:
+    driver: bridge

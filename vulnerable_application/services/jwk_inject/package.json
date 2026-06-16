@@ -1,0 +1,8 @@
+{
+  "name": "svc-jwk-inject",
+  "private": true,
+  "dependencies": {
+    "express": "^4.18.0",
+    "node-jose": "0.10.0"
+  }
+}

@@ -1,0 +1,501 @@
+x-crawler-common: &crawler-common
+  build:
+    context: .
+    dockerfile: Dockerfile
+  image: jwt-crawler
+  entrypoint: /app/container_start.sh
+
+  # Auto-restart on OOM kill (exit 137) -- --resume picks up where it left off
+  restart: unless-stopped
+
+  # Chromium needs more shared memory than Docker's default 64MB
+  shm_size: '2gb'
+
+  # Memory limit per container to prevent host OOM
+  deploy:
+    resources:
+      limits:
+        memory: 4G
+
+  # Mount data directory for persistence (shared across workers — each host
+  # writes to its own subdirectory so there are no conflicts)
+  volumes:
+    - ./data:/app/data
+    - ./jwt_tool_config:/root/.jwt_tool_src:ro
+    - jwks-shared:/app/shared:ro
+    - ./saved_state:/app/saved_state
+    - ${HOST_FILE:-./hosts.csv}:/app/hosts.csv:ro
+
+  depends_on:
+    jwks-server:
+      condition: service_healthy
+
+  # Network configuration
+  networks:
+    - jwt-network
+    - sso-monitor-network
+
+  # Interactive mode - required for manual login (ENTER key prompts)
+  stdin_open: true
+  tty: true
+
+  # Writable tmpfs for jwt_tool runtime files (null.txt, logs.txt, generated JWKS).
+  # The pre-seeded config is copied from the read-only /root/.jwt_tool_src mount
+  # by container_start.sh at startup.
+  tmpfs:
+    - /root/.jwt_tool
+
+  # Allow connecting to host services
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+
+x-common-env: &common-env
+  PYTHONUNBUFFERED: 1
+  MONGODB_HOST: sso-monitor-mongodb-1
+  MONGODB_PORT: 27017
+  SSO_SERVER_HOST: sso-monitor-api-server-1
+  SSO_SERVER_PORT: 8080
+  DISPLAY: ":99"
+
+services:
+  jwks-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: jwt-crawler
+    container_name: jwks-server
+    entrypoint: /app/tools/jwks_server_entrypoint.sh
+    restart: unless-stopped
+    volumes:
+      - ./jwt_tool_config:/root/.jwt_tool:ro
+      - jwks-shared:/app/shared
+    networks:
+      - jwt-network
+    environment:
+      JWKS_HOST: "0.0.0.0"
+      JWKS_PORT: 8000
+    healthcheck:
+      test: ["CMD", "test", "-f", "/app/shared/jwks_ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  jwt-crawler-0:
+    <<: *crawler-common
+    container_name: jwt-crawler-0
+    ports:
+      - "6900:5900"
+    volumes:
+      - ./data:/app/data
+      - ./logs/worker-0:/app/logs
+      - ./jwt_tool_config:/root/.jwt_tool_src:ro
+      - jwks-shared:/app/shared:ro
+      - ./saved_state:/app/saved_state
+      - ${HOST_FILE:-./hosts.csv}:/app/hosts.csv:ro
+    environment:
+      <<: *common-env
+      WORKER_ID: 0
+    command:
+      - --host-file
+      - /app/hosts.csv
+      - --login-mode
+      - "noauth"
+      - --resume
+      - --no-headless
+      - --worker-id
+      - "0"
+      - --total-workers
+      - "15"
+
+  jwt-crawler-1:
+    <<: *crawler-common
+    container_name: jwt-crawler-1
+    ports:
+      - "6901:5900"
+    volumes:
+      - ./data:/app/data
+      - ./logs/worker-1:/app/logs
+      - ./jwt_tool_config:/root/.jwt_tool_src:ro
+      - jwks-shared:/app/shared:ro
+      - ./saved_state:/app/saved_state
+      - ${HOST_FILE:-./hosts.csv}:/app/hosts.csv:ro
+    environment:
+      <<: *common-env
+      WORKER_ID: 1
+    command:
+      - --host-file
+      - /app/hosts.csv
+      - --login-mode
+      - "noauth"
+      - --resume
+      - --no-headless
+      - --worker-id
+      - "1"
+      - --total-workers
+      - "15"
+
+  jwt-crawler-2:
+    <<: *crawler-common
+    container_name: jwt-crawler-2
+    ports:
+      - "6902:5900"
+    volumes:
+      - ./data:/app/data
+      - ./logs/worker-2:/app/logs
+      - ./jwt_tool_config:/root/.jwt_tool_src:ro
+      - jwks-shared:/app/shared:ro
+      - ./saved_state:/app/saved_state
+      - ${HOST_FILE:-./hosts.csv}:/app/hosts.csv:ro
+    environment:
+      <<: *common-env
+      WORKER_ID: 2
+    command:
+      - --host-file
+      - /app/hosts.csv
+      - --login-mode
+      - "noauth"
+      - --resume
+      - --no-headless
+      - --worker-id
+      - "2"
+      - --total-workers
+      - "15"
+
+  jwt-crawler-3:
+    <<: *crawler-common
+    container_name: jwt-crawler-3
+    ports:
+      - "6903:5900"
+    volumes:
+      - ./data:/app/data
+      - ./logs/worker-3:/app/logs
+      - ./jwt_tool_config:/root/.jwt_tool_src:ro
+      - jwks-shared:/app/shared:ro
+      - ./saved_state:/app/saved_state
+      - ${HOST_FILE:-./hosts.csv}:/app/hosts.csv:ro
+    environment:
+      <<: *common-env
+      WORKER_ID: 3
+    command:
+      - --host-file
+      - /app/hosts.csv
+      - --login-mode
+      - "noauth"
+      - --resume
+      - --no-headless
+      - --worker-id
+      - "3"
+      - --total-workers
+      - "15"
+
+  jwt-crawler-4:
+    <<: *crawler-common
+    container_name: jwt-crawler-4
+    ports:
+      - "6904:5900"
+    volumes:
+      - ./data:/app/data
+      - ./logs/worker-4:/app/logs
+      - ./jwt_tool_config:/root/.jwt_tool_src:ro
+      - jwks-shared:/app/shared:ro
+      - ./saved_state:/app/saved_state
+      - ${HOST_FILE:-./hosts.csv}:/app/hosts.csv:ro
+    environment:
+      <<: *common-env
+      WORKER_ID: 4
+    command:
+      - --host-file
+      - /app/hosts.csv
+      - --login-mode
+      - "noauth"
+      - --resume
+      - --no-headless
+      - --worker-id
+      - "4"
+      - --total-workers
+      - "15"
+
+  jwt-crawler-5:
+    <<: *crawler-common
+    container_name: jwt-crawler-5
+    ports:
+      - "6905:5900"
+    volumes:
+      - ./data:/app/data
+      - ./logs/worker-5:/app/logs
+      - ./jwt_tool_config:/root/.jwt_tool_src:ro
+      - jwks-shared:/app/shared:ro
+      - ./saved_state:/app/saved_state
+      - ${HOST_FILE:-./hosts.csv}:/app/hosts.csv:ro
+    environment:
+      <<: *common-env
+      WORKER_ID: 5
+    command:
+      - --host-file
+      - /app/hosts.csv
+      - --login-mode
+      - "noauth"
+      - --resume
+      - --no-headless
+      - --worker-id
+      - "5"
+      - --total-workers
+      - "15"
+
+  jwt-crawler-6:
+    <<: *crawler-common
+    container_name: jwt-crawler-6
+    ports:
+      - "6906:5900"
+    volumes:
+      - ./data:/app/data
+      - ./logs/worker-6:/app/logs
+      - ./jwt_tool_config:/root/.jwt_tool_src:ro
+      - jwks-shared:/app/shared:ro
+      - ./saved_state:/app/saved_state
+      - ${HOST_FILE:-./hosts.csv}:/app/hosts.csv:ro
+    environment:
+      <<: *common-env
+      WORKER_ID: 6
+    command:
+      - --host-file
+      - /app/hosts.csv
+      - --login-mode
+      - "noauth"
+      - --resume
+      - --no-headless
+      - --worker-id
+      - "6"
+      - --total-workers
+      - "15"
+
+  jwt-crawler-7:
+    <<: *crawler-common
+    container_name: jwt-crawler-7
+    ports:
+      - "6907:5900"
+    volumes:
+      - ./data:/app/data
+      - ./logs/worker-7:/app/logs
+      - ./jwt_tool_config:/root/.jwt_tool_src:ro
+      - jwks-shared:/app/shared:ro
+      - ./saved_state:/app/saved_state
+      - ${HOST_FILE:-./hosts.csv}:/app/hosts.csv:ro
+    environment:
+      <<: *common-env
+      WORKER_ID: 7
+    command:
+      - --host-file
+      - /app/hosts.csv
+      - --login-mode
+      - "noauth"
+      - --resume
+      - --no-headless
+      - --worker-id
+      - "7"
+      - --total-workers
+      - "15"
+
+  jwt-crawler-8:
+    <<: *crawler-common
+    container_name: jwt-crawler-8
+    ports:
+      - "6908:5900"
+    volumes:
+      - ./data:/app/data
+      - ./logs/worker-8:/app/logs
+      - ./jwt_tool_config:/root/.jwt_tool_src:ro
+      - jwks-shared:/app/shared:ro
+      - ./saved_state:/app/saved_state
+      - ${HOST_FILE:-./hosts.csv}:/app/hosts.csv:ro
+    environment:
+      <<: *common-env
+      WORKER_ID: 8
+    command:
+      - --host-file
+      - /app/hosts.csv
+      - --login-mode
+      - "noauth"
+      - --resume
+      - --no-headless
+      - --worker-id
+      - "8"
+      - --total-workers
+      - "15"
+
+  jwt-crawler-9:
+    <<: *crawler-common
+    container_name: jwt-crawler-9
+    ports:
+      - "6909:5900"
+    volumes:
+      - ./data:/app/data
+      - ./logs/worker-9:/app/logs
+      - ./jwt_tool_config:/root/.jwt_tool_src:ro
+      - jwks-shared:/app/shared:ro
+      - ./saved_state:/app/saved_state
+      - ${HOST_FILE:-./hosts.csv}:/app/hosts.csv:ro
+    environment:
+      <<: *common-env
+      WORKER_ID: 9
+    command:
+      - --host-file
+      - /app/hosts.csv
+      - --login-mode
+      - "noauth"
+      - --resume
+      - --no-headless
+      - --worker-id
+      - "9"
+      - --total-workers
+      - "15"
+
+  jwt-crawler-10:
+    <<: *crawler-common
+    container_name: jwt-crawler-10
+    ports:
+      - "6910:5900"
+    volumes:
+      - ./data:/app/data
+      - ./logs/worker-10:/app/logs
+      - ./jwt_tool_config:/root/.jwt_tool_src:ro
+      - jwks-shared:/app/shared:ro
+      - ./saved_state:/app/saved_state
+      - ${HOST_FILE:-./hosts.csv}:/app/hosts.csv:ro
+    environment:
+      <<: *common-env
+      WORKER_ID: 10
+    command:
+      - --host-file
+      - /app/hosts.csv
+      - --login-mode
+      - "noauth"
+      - --resume
+      - --no-headless
+      - --worker-id
+      - "10"
+      - --total-workers
+      - "15"
+
+  jwt-crawler-11:
+    <<: *crawler-common
+    container_name: jwt-crawler-11
+    ports:
+      - "6911:5900"
+    volumes:
+      - ./data:/app/data
+      - ./logs/worker-11:/app/logs
+      - ./jwt_tool_config:/root/.jwt_tool_src:ro
+      - jwks-shared:/app/shared:ro
+      - ./saved_state:/app/saved_state
+      - ${HOST_FILE:-./hosts.csv}:/app/hosts.csv:ro
+    environment:
+      <<: *common-env
+      WORKER_ID: 11
+    command:
+      - --host-file
+      - /app/hosts.csv
+      - --login-mode
+      - "noauth"
+      - --resume
+      - --no-headless
+      - --worker-id
+      - "11"
+      - --total-workers
+      - "15"
+
+  jwt-crawler-12:
+    <<: *crawler-common
+    container_name: jwt-crawler-12
+    ports:
+      - "6912:5900"
+    volumes:
+      - ./data:/app/data
+      - ./logs/worker-12:/app/logs
+      - ./jwt_tool_config:/root/.jwt_tool_src:ro
+      - jwks-shared:/app/shared:ro
+      - ./saved_state:/app/saved_state
+      - ${HOST_FILE:-./hosts.csv}:/app/hosts.csv:ro
+    environment:
+      <<: *common-env
+      WORKER_ID: 12
+    command:
+      - --host-file
+      - /app/hosts.csv
+      - --login-mode
+      - "noauth"
+      - --resume
+      - --no-headless
+      - --worker-id
+      - "12"
+      - --total-workers
+      - "15"
+
+  jwt-crawler-13:
+    <<: *crawler-common
+    container_name: jwt-crawler-13
+    ports:
+      - "6913:5900"
+    volumes:
+      - ./data:/app/data
+      - ./logs/worker-13:/app/logs
+      - ./jwt_tool_config:/root/.jwt_tool_src:ro
+      - jwks-shared:/app/shared:ro
+      - ./saved_state:/app/saved_state
+      - ${HOST_FILE:-./hosts.csv}:/app/hosts.csv:ro
+    environment:
+      <<: *common-env
+      WORKER_ID: 13
+    command:
+      - --host-file
+      - /app/hosts.csv
+      - --login-mode
+      - "noauth"
+      - --resume
+      - --no-headless
+      - --worker-id
+      - "13"
+      - --total-workers
+      - "15"
+
+  jwt-crawler-14:
+    <<: *crawler-common
+    container_name: jwt-crawler-14
+    ports:
+      - "6914:5900"
+    volumes:
+      - ./data:/app/data
+      - ./logs/worker-14:/app/logs
+      - ./jwt_tool_config:/root/.jwt_tool_src:ro
+      - jwks-shared:/app/shared:ro
+      - ./saved_state:/app/saved_state
+      - ${HOST_FILE:-./hosts.csv}:/app/hosts.csv:ro
+    environment:
+      <<: *common-env
+      WORKER_ID: 14
+    command:
+      - --host-file
+      - /app/hosts.csv
+      - --login-mode
+      - "noauth"
+      - --resume
+      - --no-headless
+      - --worker-id
+      - "14"
+      - --total-workers
+      - "15"
+
+volumes:
+  jwks-shared:
+
+networks:
+  jwt-network:
+    driver: bridge
+  sso-monitor-network:
+    external: true
+    name: sso-monitor-network

@@ -1,0 +1,94 @@
+# Temporary data and results
+data*/
+data*
+SSO-MONITOR_data/
+
+# Python cache and artifacts
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.cpython-*.pyc
+.Python
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.coverage
+.ipynb_checkpoints/
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# OS specific
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Logs
+*.log
+logs/
+
+# Archives
+*.zip
+
+# Temporary files
+*.tmp
+*.temp
+.env.local
+
+# Public/private keys, certificates, and key stores
+*.pem
+*.key
+*.pub
+*.p8
+*.p12
+*.pfx
+*.pkcs8
+*.der
+*.cer
+*.crt
+*.csr
+*.jwk
+*.jwks
+*.asc
+*.gpg
+*.pgp
+id_rsa
+id_rsa.pub
+id_dsa
+id_dsa.pub
+id_ecdsa
+id_ecdsa.pub
+id_ed25519
+id_ed25519.pub
+id_xmss
+id_xmss.pub
+authorized_keys
+
+# AI Copilot related
+.copilot/
+.github/copilot-instructions.md
+copilot/
+.copilot-instructions
+
+# Dev containers
+.devcontainer/
+
+# GitHub workflows and config
+.github/
+
+# Personal notes/utils
+usefull/

@@ -1,0 +1,59 @@
+# Override for vulnerable_application/docker-compose.yml
+# Adds e2e-test-net to services that need cross-stack connectivity.
+#
+# Usage:
+#   docker compose \
+#     -f ../vulnerable_application/docker-compose.yml \
+#     -f tests/docker-compose.vuln-e2e.yml \
+#     --project-name vuln-e2e up -d --build
+
+services:
+  # Nginx must be reachable from the crawler
+  nginx:
+    networks:
+      - jwt-net
+      - e2e-test-net
+
+  # Gateway needs jwt-net (already has it), no change needed but must re-declare
+  # for compose merge to work correctly
+  gateway:
+    networks:
+      - jwt-net
+
+  # All svc-* services need jwt-net (for nginx proxy_pass).
+  # jku-spoof also needs e2e-test-net to fetch the crawler's JWKS server.
+  svc-secure:
+    networks:
+      - jwt-net
+
+  svc-alg-none:
+    networks:
+      - jwt-net
+
+  svc-null-sig:
+    networks:
+      - jwt-net
+
+  svc-blank-pw:
+    networks:
+      - jwt-net
+
+  svc-psychic-sig:
+    networks:
+      - jwt-net
+
+  svc-jku-spoof:
+    networks:
+      - jwt-net
+      - e2e-test-net
+
+  svc-jwk-inject:
+    networks:
+      - jwt-net
+
+networks:
+  jwt-net:
+    driver: bridge
+  e2e-test-net:
+    external: true
+    name: e2e-test-net
